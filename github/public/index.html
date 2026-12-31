@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yathra</title>
+<meta name="theme-color" content="#0F4C5C"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.45 system-ui,sans-serif;background:#eef2f0;color:#14262b;padding-bottom:90px}
+header{background:#0f4c5c;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h1{font:italic 700 28px Georgia,serif;color:#f2a900}h2{font-size:17px;margin:18px 0 8px}
+.ticket{background:#f2a900;color:#14262b;border-radius:14px;padding:16px;margin-top:12px;border-bottom:4px dashed #0f4c5c}
+.ticket b{display:block;font-size:40px}
+main{max-width:600px;margin:auto;padding:0 14px}header>div{max-width:572px;margin:auto}
+.item{background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;border-left:5px solid #0f4c5c}
+.get{color:#08764b}.pay{color:#c0392b}small{color:#5b6f73;display:block}
+button,select,input{font:inherit;border-radius:8px;border:1px solid #b9c9c6;padding:9px 12px;background:#fff;color:#14262b}
+button{cursor:pointer}.main{background:#0f4c5c;color:#fff;border:0}
+input,form select{width:100%;margin:4px 0 8px}input[type=checkbox]{width:auto;margin-right:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccd;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;padding:14px 2px}nav .on{color:#0f4c5c;font-weight:700;border-top:3px solid #f2a900}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+dialog{border:0;border-radius:14px;width:min(94vw,440px);padding:18px}dialog::backdrop{background:#0008}
+.seg{display:flex;gap:4px;margin:14px 0 12px;background:#dbe5e2;padding:4px;border-radius:12px}.seg button{flex:1;border:0;background:none;padding:10px 2px;font-size:14px}.seg .on{background:#0f4c5c;color:#fff;font-weight:700}
+header{background:linear-gradient(135deg,#0b3c49,#147a80);border-radius:0 0 24px 24px}
+.ticket{box-shadow:0 8px 20px #0004;border:0}.item{border:0;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0f4c5c1a}
+button{border-radius:12px;font-weight:600}.av{width:40px;height:40px;border-radius:50%;background:#0f4c5c;color:#f2a900;display:grid;place-items:center;font:700 18px system-ui;flex:none}
+.grow{flex:1}.line{border-top:1px dashed #cdd9d7;margin-top:8px;padding-top:8px;font-size:15px}
+nav{box-shadow:0 -4px 16px #0f4c5c1f;border:0}nav button{font-size:13px}
+#login{position:fixed;inset:0;z-index:5;background:linear-gradient(160deg,#0b3c49,#147a80);display:grid;place-items:center;padding:24px}#login[hidden]{display:none}
+#lf{background:#fff;border-radius:22px;padding:26px;width:min(100%,340px);text-align:center}#lf h1{color:#0f4c5c}#lf button{width:100%;padding:12px}
+body{background:#f3f6f5}h1{font-size:32px;letter-spacing:.5px}h1:before{content:'🧭 ';font-style:normal;font-size:26px}
+header select{border:0;background:#ffffff24;color:#fff;max-width:55%}header option{color:#14262b}
+.ticket{position:relative;overflow:hidden;background:linear-gradient(120deg,#ffc233,#f29100);border-radius:20px;padding:20px}
+.ticket:after{content:'✈';position:absolute;right:14px;top:6px;font-size:76px;opacity:.18;transform:rotate(-20deg)}.ticket b{font-size:44px}
+.ico{width:40px;height:40px;border-radius:12px;background:#e3efec;display:grid;place-items:center;font-style:normal;flex:none}
+em{font:700 12px system-ui;background:#fff1cc;color:#7a5200;border-radius:20px;padding:3px 10px}
+.bar{height:8px;background:#e3efec;border-radius:8px;margin:6px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#147a80,#f2a900)}
+.item{margin-bottom:12px}
+#view>p{text-align:center;background:#fff;border:2px dashed #cdd9d7;border-radius:16px;padding:28px}
+.acts .main{box-shadow:0 4px 12px #0f4c5c40}input,select{border-radius:12px}
+dialog{max-height:88vh;box-shadow:0 20px 50px #0006}
+</style></head><body>
+<header><div><div class="row"><h1>Yathra</h1><select id="trip" aria-label="Trip"></select></div>
+<div class="ticket">Total trip expense<b id="total"></b><span id="meta"></span></div></div></header>
+<main id="view"></main><nav id="nav"></nav><div id="login" hidden><form id="lf"><h1>Yathra</h1><p>Trip expenses, shared fairly</p><input id="ph" type="tel" placeholder="Mobile number" pattern="[0-9]{10}" title="10 digits" required><button class="main">Log in</button><p id="lmsg"></p></form></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".json" hidden>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),KEY='yathra',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rs=p=>'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const newTrip=n=>({id:uid(),name:n,members:[],exp:[]});
+let db,tab='home',part='each';try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!db){const t=newTrip('My Trip');db={trips:[t],cur:t.id}}
+const T=()=>db.trips.find(t=>t.id==db.cur)||db.trips[0];
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+let rec=load('yathra-rec')||{},cfg=load('yathra-cfg'),msg='',busy=false,timer;if(!cfg?.phone)cfg=null;
+const ten=p=>String(p||'').replace(/\D/g,'').slice(-10);
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('yathra-rec',JSON.stringify(rec));localStorage.setItem('yathra-cfg',JSON.stringify(cfg))}catch(e){alert('Could not save on this phone')}};
+function flat(){const o={};db.trips.forEach(t=>{if(t.ph&&!t.members.length)return;o['t|'+t.id]=JSON.stringify({id:t.id,name:t.name});t.members.forEach(m=>o[`m|${t.id}|${m.id}`]=JSON.stringify(m));t.exp.forEach(e=>o[`e|${t.id}|${e.id}`]=JSON.stringify(e))});return o}
+function stamp(){const c=flat(),u=Date.now();for(const k in c)if(rec[k]?.j!==c[k])rec[k]={u,j:c[k],d:1};for(const k in rec)if(rec[k].j&&!(k in c))rec[k]={u,j:'',d:1}}
+const later=(ms=1500)=>{clearTimeout(timer);if(cfg)timer=setTimeout(sync,ms)};
+const save=()=>{stamp();store();render();later()};
+const none=()=>({...newTrip('No trip yet'),ph:1});
+function rebuild(){const trips={},parts=Object.entries(rec).filter(x=>x[1].j).map(([k,v])=>[k.split('|'),JSON.parse(v.j)]);
+parts.forEach(([k,o])=>{if(k[0]=='t')trips[k[1]]={...o,members:[],exp:[]}});
+parts.forEach(([k,o])=>{const t=trips[k[1]];if(t&&k[0]=='m')t.members.push(o);if(t&&k[0]=='e')t.exp.push(o)});
+const list=Object.values(trips);list.forEach(t=>t.exp.forEach(e=>[e.by,...e.for].forEach(i=>{if(!t.members.some(m=>m.id==i))t.members.push({id:i,name:'Removed member',phone:''})})));
+db.trips=list.length?list:[none()];if(!db.trips.some(t=>t.id==db.cur))db.cur=db.trips[db.trips.length-1].id}
+function logout(){cfg=null;rec={};db={trips:[none()]};db.cur=db.trips[0].id;store();render()}
+async function sync(){if(!cfg||busy)return;if($('#dlg').open)return later(5000);busy=true;const used=cfg;
+try{const send=Object.entries(rec).filter(x=>x[1].d).map(([k,v])=>({k,u:v.u,j:v.j}));
+const d=await(await fetch(API,{method:'POST',body:JSON.stringify({phone:used.phone,records:used.admin===undefined?[]:send})})).json();
+if(cfg!==used)return;
+if(!d.ok){if(d.error=='Not registered'){logout();msg='This number is not added to any trip. Ask the admin.';render()}else{msg=d.error=='Wrong key'?'Apps Script has the old code. Deploy a new version.':'Script error: '+d.error;if(used.admin===undefined)cfg=null;render()}return}
+if($('#dlg').open)return later(5000);
+const first=used.admin===undefined,has=d.records.some(s=>s.k[0]=='t'&&s.j);used.admin=d.admin;
+if(first&&d.admin&&!has){for(const k in rec)rec[k].d=1;later()}
+else{const next={};d.records.forEach(s=>{if(/^(t\|\w+|[me]\|\w+\|\w+)$/.test(s.k))next[s.k]={u:s.u,j:s.j}});
+if(!first)for(const k in rec){const l=rec[k];if(l.d&&!send.some(s=>s.k==k&&s.u==l.u))next[k]=l}
+rec=next;rebuild();stamp()}
+msg='Last synced '+new Date().toLocaleTimeString();store();render()}
+catch(e){msg='Cannot reach the Google Sheet. Check config.js, internet, and that access is set to Anyone.';if(cfg===used&&used.admin===undefined)cfg=null;render()}
+finally{busy=false}}
+const name=id=>T().members.find(m=>m.id==id)?.name||'?';
+function calc(){const r={};T().members.forEach(m=>r[m.id]={paid:0,share:0});
+T().exp.forEach(e=>{r[e.by].paid+=e.amt;const n=e.for.length,b=Math.floor(e.amt/n);let x=e.amt-b*n;
+e.for.forEach(i=>r[i].share+=b+(x-->0?1:0))});return r}
+function settle(){const r=calc(),d=[],c=[],out=[];for(const i in r){const v=r[i].paid-r[i].share;if(v<0)d.push([i,-v]);if(v>0)c.push([i,v])}
+d.sort((a,b)=>b[1]-a[1]);c.sort((a,b)=>b[1]-a[1]);let a=0,b=0;
+while(a<d.length&&b<c.length){const v=Math.min(d[a][1],c[b][1]);out.push({from:d[a][0],to:c[b][0],v});d[a][1]-=v;c[b][1]-=v;if(!d[a][1])a++;if(!c[b][1])b++}return out}
+const status=v=>v<0?`<b class="pay">To pay ${rs(-v)}</b>`:v>0?`<b class="get">To get ${rs(v)}</b>`:'<b>Settled</b>';
+const btn=(a,l,id='',c='')=>!cfg?.admin&&/^(addCon|addMem|delMem|newTrip|renTrip|delTrip|restore)$/.test(a)?'':`<button class="${c}" data-a="${a}" data-id="${id}">${l}</button>`;
+const ICON={Food:'🍽️',Travel:'🚌',Stay:'🛏️',Tickets:'🎟️',Shopping:'🛍️',Other:'💳',Settlement:'🤝'};
+const av=n=>`<i class="av" style="background:hsl(${[...n].reduce((s,c)=>s+c.charCodeAt(0)*37,0)%360} 55% 34%)">${esc([...n][0]||'?')}</i>`;
+async function addContacts(){if(!navigator.contacts?.select)return alert('Contact picking works in Chrome on Android. Use "Type manually" here.');
+let list;try{list=await navigator.contacts.select(['name','tel'],{multiple:true})}catch(e){return}
+const t=T();let added=0;list.forEach(c=>{const nums=(c.tel||[]).map(ten),phone=nums.find(n=>/^[6-9]\d{9}$/.test(n))||'',nm=(c.name?.[0]||phone).trim();
+if(!nm||t.members.some(m=>phone?m.phone==phone:m.name==nm))return;t.members.push({id:uid(),name:nm,phone,admin:0});added++});
+if(added){delete t.ph;if(t.name=='No trip yet')t.name='My Trip';save()}alert(added+' member(s) added')}
+function render(){$('#login').hidden=cfg?.admin!==undefined;$('#lmsg').textContent=msg;const t=T(),r=calc(),total=t.exp.reduce((s,e)=>s+e.amt,0);
+$('#trip').innerHTML=db.trips.map(x=>`<option value="${x.id}" ${x.id==t.id?'selected':''}>${esc(x.name)}</option>`).join('');
+$('#total').textContent=rs(total);$('#meta').textContent=`${t.members.length} members, ${t.exp.length} expenses`;
+let h='';
+if(tab=='home'){const bar='<div class="seg">'+[['each','Each person'],['pays','Who pays whom'],['cats','By category']].map(([k,l])=>btn('part',l,k,k==part?'on':'')).join('')+'</div>';const s=settle(),owes=id=>s.filter(x=>x.from==id).map(x=>`<div class="row line"><span>Give to ${esc(name(x.to))}</span><b class="pay">${rs(x.v)}</b></div>`).join('');
+if(part=='each')h=(t.members.map(m=>{const p=r[m.id];return `<div class="item"><div class="row">${av(m.name)}<span class="grow">${esc(m.name)}<small>Paid ${rs(p.paid)}, share ${rs(p.share)}</small></span>${status(p.paid-p.share)}</div>${owes(m.id)}</div>`}).join('')||'<p>No members yet.</p>');
+if(part=='pays')h=s.map(x=>`<div class="item"><div class="row"><span>${esc(name(x.from))} pays ${esc(name(x.to))}</span><b>${rs(x.v)}</b></div><div class="acts">${btn('paid','Mark as paid',x.from+','+x.to+','+x.v)}</div></div>`).join('')||'<p>Nothing to settle.</p>';
+const c={};t.exp.filter(e=>!e.settle).forEach(e=>c[e.cat]=(c[e.cat]||0)+e.amt);
+if(part=='cats')h=!Object.keys(c).length?'<p>No expenses yet.</p>':'<div class="item">'+Object.entries(c).map(([k,v])=>`<div class="row"><span>${ICON[k]||'💳'} ${esc(k)}</span><b>${rs(v)}</b></div><div class="bar"><i style="width:${v*100/Object.values(c).reduce((a,b)=>a+b,0)}%"></i></div>`).join('')+'</div>';h=bar+h;
+const spent=t.exp.filter(e=>!e.settle).reduce((s,e)=>s+e.amt,0);$('#total').textContent=rs(spent)}
+else{const spent=t.exp.filter(e=>!e.settle).reduce((s,e)=>s+e.amt,0);$('#total').textContent=rs(spent)}
+if(tab=='exp')h='<div class="acts">'+btn('addExp','Add expense','','main')+'</div><h2>Expenses</h2>'+([...t.exp].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<div class="item"><div class="row"><i class="ico">${ICON[e.cat]||'💳'}</i><span class="grow">${esc(e.title)}</span><b>${rs(e.amt)}</b></div><small>${esc(e.date)}, ${esc(e.place||e.cat)}. Paid by ${esc(name(e.by))} for ${esc(e.for.map(name).join(', '))}</small><div class="acts">${e.settle?'':btn('addExp','Edit',e.id)}${btn('delExp','Delete',e.id)}</div></div>`).join('')||'<p>No expenses yet.</p>');
+if(tab=='mem')h='<div class="acts">'+btn('addCon','📇 Add from contacts','','main')+btn('addMem','＋ Type manually')+'</div><h2>Members ('+t.members.length+')</h2>'+t.members.map(m=>`<div class="item"><div class="row">${av(m.name)}<span class="grow">${esc(m.name)}<small>${esc(m.phone||'No phone number')}</small></span>${m.admin?'<em>Admin</em>':''}</div><div class="acts">${btn('wa','WhatsApp',m.id,'main')}${btn('addMem','Edit',m.id)}${btn('delMem','Delete',m.id)}</div></div>`).join('');
+if(tab=='more')h='<h2>Account</h2><div class="acts">'+btn('syncNow','Sync now','','main')+btn('logout','Log out')+`</div><small>${esc(cfg?.phone||'')} (${cfg?.admin?'Admin':'Member'}). ${esc(msg)}</small>`+'<h2>Share and download</h2><div class="acts">'+btn('group','Send summary to group')+btn('csv','Download CSV')+'</div><h2>Trips</h2><div class="acts">'+btn('newTrip','Reset: start new trip','','main')+btn('renTrip','Rename')+btn('delTrip','Delete trip')+'</div><h2>Backup</h2><div class="acts">'+btn('backup','Save backup')+btn('restore','Restore backup')+'</div><p><small>Old trips stay in the list at the top.</small></p>';
+$('#view').innerHTML=h;
+$('#nav').innerHTML=[['home','🏠<br>Home'],['exp','🧾<br>Expenses'],['mem','👥<br>Members'],['more','⚙️<br>More']].map(([k,l])=>btn('tab',l,k,k==tab?'on':'')).join('')}
+function form(title,html,done){const d=$('#dlg');d.innerHTML=`<form><h2>${title}</h2>${html}<div class="acts"><button class="main">Save</button><button type="button" id="no">Cancel</button></div></form>`;
+$('#no').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();if(done(new FormData(e.target))!==false){d.close();save()}};d.showModal()}
+const field=(l,n,v='',x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+const opts=(a,v)=>a.map(([k,l])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(l)}</option>`).join('');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function send(text,phone=''){let p=phone.replace(/\D/g,'');if(p.length==10)p='91'+p;window.open(`https://wa.me/${p}?text=${encodeURIComponent(text)}`,'_blank')}
+function file(n,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=n;a.click()}
+const act={
+tab:k=>tab=k,
+addCon:()=>addContacts(),
+part:k=>part=k,
+syncNow:()=>{msg='Syncing';later(0)},
+logout:()=>{if(confirm('Log out? Unsynced entries will be lost.'))logout()},
+addMem:id=>{const m=T().members.find(x=>x.id==id);form(m?'Edit member':'Add member',field('Name','n',m?.name,'required pattern=".*\\S.*"')+field('WhatsApp number','p',m?.phone,'type="tel"')+`<label><input type="checkbox" name="a" ${m?.admin?'checked':''}>Admin (can add members and trips)</label>`,f=>{const v={name:f.get('n').trim(),phone:ten(f.get('p')),admin:f.get('a')?1:0};delete T().ph;if(T().name=='No trip yet')T().name='My Trip';m?Object.assign(m,v):T().members.push({id:uid(),...v})})},
+delMem:id=>{if(T().exp.some(e=>e.by==id||e.for.includes(id)))return alert('This member has expenses. Delete those first.');if(confirm('Delete member?'))T().members=T().members.filter(m=>m.id!=id)},
+addExp:id=>{const t=T();if(!t.members.length)return alert('Add members first');const e=t.exp.find(x=>x.id==id);
+form(e?'Edit expense':'Add expense',field('What was it for','title',e?.title,'required')+field('Amount (₹)','amt',e?e.amt/100:'','type="number" step="0.01" min="0.01" required inputmode="decimal"')+
+`<label>Paid by<select name="by">${opts(t.members.map(m=>[m.id,m.name]),e?.by)}</select></label><label>Category<select name="cat">${opts(['Food','Travel','Stay','Tickets','Shopping','Other'].map(c=>[c,c]),e?.cat)}</select></label>`+
+field('Place','place',e?.place)+field('Date','date',e?.date||today(),'type="date" required')+'<p>Shared by</p>'+t.members.map(m=>`<label style="display:block"><input type="checkbox" name="for" value="${m.id}" ${!e||e.for.includes(m.id)?'checked':''}>${esc(m.name)}</label>`).join(''),
+f=>{const who=f.getAll('for');if(!who.length){alert('Select at least one person');return false}
+const v={title:f.get('title'),amt:Math.round(f.get('amt')*100),by:f.get('by'),cat:f.get('cat'),place:f.get('place'),date:f.get('date'),for:who};e?Object.assign(e,v):t.exp.push({id:uid(),...v})})},
+delExp:id=>{if(confirm('Delete this expense?'))T().exp=T().exp.filter(e=>e.id!=id)},
+paid:s=>{const [from,to,v]=s.split(',');if(confirm(`${name(from)} paid ${name(to)} ${rs(+v)}?`))T().exp.push({id:uid(),title:'Settlement',amt:+v,by:from,for:[to],cat:'Settlement',place:'',date:today(),settle:1})},
+wa:id=>{const m=T().members.find(x=>x.id==id),p=calc()[id],v=p.paid-p.share,l=settle().filter(x=>x.from==id||x.to==id).map(x=>`${name(x.from)} pays ${name(x.to)}: ${rs(x.v)}`);
+send(`*Yathra: ${T().name}*\nHello ${m.name},\nYou paid: ${rs(p.paid)}\nYour share: ${rs(p.share)}\n${v<0?'You have to pay '+rs(-v):v>0?'You have to get '+rs(v):'You are settled'}\n${l.join('\n')}`,m.phone)},
+group:()=>{const r=calc();send(`*Yathra: ${T().name}*\nTotal expense: ${$('#total').textContent}\n\n`+T().members.map(m=>{const v=r[m.id].paid-r[m.id].share;return `${m.name}: ${v<0?'to pay '+rs(-v):v>0?'to get '+rs(v):'settled'}`}).join('\n')+'\n\n'+settle().map(x=>`${name(x.from)} pays ${name(x.to)} ${rs(x.v)}`).join('\n'))},
+csv:()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},r=calc();
+const rows=[['Date','Item','Category','Place','Amount','Paid by','Shared by'],...T().exp.map(e=>[e.date,e.title,e.cat,e.place,e.amt/100,name(e.by),e.for.map(name).join('; ')]),[],['Name','Phone','Paid','Share','Balance'],...T().members.map(m=>[m.name,m.phone,r[m.id].paid/100,r[m.id].share/100,(r[m.id].paid-r[m.id].share)/100])];
+file('yathra.csv','\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n'),'text/csv')},
+newTrip:()=>form('New trip',field('Trip name','n','','required')+`<label><input type="checkbox" name="copy" checked>Use the same members</label>`,f=>{const t=newTrip(f.get('n'));if(f.get('copy'))t.members=T().members.map(m=>({...m}));db.trips.push(t);db.cur=t.id}),
+renTrip:()=>form('Rename trip',field('Trip name','n',T().name,'required'),f=>{T().name=f.get('n')}),
+delTrip:()=>{if(!confirm('Delete this trip and all its data?'))return;db.trips=db.trips.filter(t=>t.id!=db.cur);if(!db.trips.length)db.trips=[newTrip('My Trip')];db.cur=db.trips[0].id},
+backup:()=>file('yathra-backup.json',JSON.stringify(db),'application/json'),
+restore:()=>$('#file').click()};
+document.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;act[b.dataset.a](b.dataset.id);if(!$('#dlg').open)save()};
+$('#trip').onchange=e=>{db.cur=e.target.value;save()};
+$('#file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.trips?.length||!d.trips.every(t=>t.members&&t.exp&&/^\w+$/.test(t.id)&&t.members.every(m=>/^\w+$/.test(m.id))&&t.exp.every(x=>/^\w+$/.test(x.id))))throw 0;if(confirm(cfg?'Replace all data with this backup? This also changes the shared Google Sheet.':'Replace all data with this backup?')){db=d;save()}}catch(x){alert('Not a valid Yathra backup')}e.target.value=''};
+$('#lf').onsubmit=e=>{e.preventDefault();if(!API){msg='Add the web app link in config.js';return render()}cfg={phone:$('#ph').value};msg='Checking…';render();sync()};
+render();later(0);addEventListener('online',()=>later(0));setInterval(()=>{if(!document.hidden)sync()},30000);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
